@@ -59,9 +59,10 @@ public sealed class PostImagesTests
     {
         // ID: IMAGES-01
         // Source: docs/api/images.md
-        // Given: a valid image request
-        // When: the client posts the request
-        // Then: the API returns PNG content with the documented metadata
+        // Arrange: a valid image request
+        // Act: the client posts the request
+        // Assert: the API returns PNG content with the documented metadata
+        // Level: ASP.NET Core integration
         // Priority: High
     }
 }
@@ -93,7 +94,7 @@ public sealed class PostImagesTests
 
 ### コメントの言葉をテストの形に合わせた
 
-計画のコメントは `Given`、`When`、`Then` で書かせていましたが、後から `Arrange`、`Act`、`Assert` に変えました。
+最初のコメントだけの例では、`Given`、`When`、`Then` で書かせていました。今は、`Skip` を付けた例のように `Arrange`、`Act`、`Assert` で書かせています。
 
 テストを実装するときの区切りと同じ言葉になるようにしています。
 

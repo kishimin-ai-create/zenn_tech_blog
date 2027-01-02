@@ -1,0 +1,31 @@
+name: 記事のX投稿リンクをDiscordに送る
+
+on:
+  pull_request:
+    types: [closed]
+    branches: [main]
+    paths: ["articles/*.md"]
+
+permissions:
+  contents: read
+
+jobs:
+  notify:
+    if: github.event.pull_request.merged == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha }}
+          fetch-depth: 2
+          persist-credentials: false
+
+      - name: Discordに送る
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          ZENN_USERNAME: ${{ vars.ZENN_USERNAME }}
+        run: |
+          # マージで新しく追加された記事だけを対象にする（既存の記事の修正では送らない）
+          git diff --name-only --diff-filter=A HEAD^1 HEAD -- 'articles/*.md' |
+            node .github/scripts/notify-x-post.mjs

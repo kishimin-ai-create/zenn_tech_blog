@@ -1,0 +1,30 @@
+name: 記事のX投稿リンクをDiscordに送る
+
+on:
+  # マージの方式やフォークからのPRに関係なく動き、Secretsも使えるように、mainへのpushで動かす
+  push:
+    branches: [main]
+    paths: ["articles/*.md"]
+
+permissions:
+  contents: read
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Discordに送る
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          ZENN_USERNAME: ${{ vars.ZENN_USERNAME }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          # 新しく追加された記事だけを対象にする（既存の記事の修正では送らない）
+          added=$(git diff --name-only --diff-filter=A "$BEFORE" "$GITHUB_SHA" -- 'articles/*.md')
+          node .github/scripts/notify-x-post.mjs <<< "$added"
